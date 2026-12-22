@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} | Quadrant{% endblock %}
+{% block content %}
+  <section class="form-card">
+    <p class="eyebrow">ERROR {{ code }}</p>
+    <h1>{{ message }}</h1>
+    <a class="button" href="{{ url_for('home') }}">Return to facilities</a>
+  </section>
+{% endblock %}

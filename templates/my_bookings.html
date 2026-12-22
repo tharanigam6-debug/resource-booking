@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}My bookings | Quadrant{% endblock %}
+{% block content %}
+  <section class="intro compact-intro">
+    <p class="eyebrow">YOUR REQUESTS</p>
+    <h1>My bookings</h1>
+    <p class="lead">Track pending requests and see decisions from campus staff.</p>
+  </section>
+  {% if bookings %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Facility</th><th>Purpose</th><th>Date and time</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for booking in bookings %}
+            <tr>
+              <td>{{ booking.facility.name }}</td>
+              <td>{{ booking.purpose }}</td>
+              <td>{{ booking.date.strftime('%b %d, %Y') }}<br>{{ booking.start_time.strftime('%H:%M') }}–{{ booking.end_time.strftime('%H:%M') }}</td>
+              <td><span class="status {{ booking.status }}">{{ booking.status }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state panel">No booking requests yet. <a href="{{ url_for('home') }}">Browse facilities</a>.</div>
+  {% endif %}
+{% endblock %}

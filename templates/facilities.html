@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Facilities | Quadrant{% endblock %}
+{% block content %}
+  <section class="intro">
+    <p class="eyebrow">CAMPUS FACILITIES</p>
+    <h1>Find a space for your next event.</h1>
+    <p class="lead">Browse campus rooms, labs, and courts. Submit a request and track its approval status.</p>
+  </section>
+  <section class="facility-grid" aria-label="Available facilities">
+    {% for facility in facilities %}
+      <article class="card facility-card">
+        <div class="card-top">
+          <span class="facility-type">{{ facility.type }}</span>
+          <span class="capacity">Up to {{ facility.capacity }}</span>
+        </div>
+        <h2>{{ facility.name }}</h2>
+        <p class="muted">{{ facility.location }}</p>
+        {% if current_user.is_authenticated %}
+          <a class="button" href="{{ url_for('book', facility_id=facility.id) }}">Request this facility</a>
+        {% else %}
+          <a class="button" href="{{ url_for('login') }}">Sign in to book</a>
+        {% endif %}
+      </article>
+    {% else %}
+      <p class="empty-state">No facilities are available yet.</p>
+    {% endfor %}
+  </section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Admin approvals | Quadrant{% endblock %}
+{% block content %}
+  <section class="intro compact-intro">
+    <p class="eyebrow">STAFF WORKSPACE</p>
+    <h1>Booking approvals</h1>
+    <p class="lead">Review requests and approve or reject facility bookings.</p>
+  </section>
+  {% if bookings %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Facility</th><th>Requester and purpose</th><th>Date and time</th><th>Status</th><th>Decision</th></tr></thead>
+        <tbody>
+          {% for booking in bookings %}
+            <tr>
+              <td>{{ booking.facility.name }}</td>
+              <td>{{ booking.requester.name }}<br><span class="muted">{{ booking.requester.email }}</span><br>{{ booking.purpose }}</td>
+              <td>{{ booking.date.strftime('%b %d, %Y') }}<br>{{ booking.start_time.strftime('%H:%M') }}–{{ booking.end_time.strftime('%H:%M') }}</td>
+              <td><span class="status {{ booking.status }}">{{ booking.status }}</span></td>
+              <td>
+                {% if booking.status == 'pending' %}
+                  <div class="decision-actions">
+                    <form method="post" action="{{ url_for('decide_booking', booking_id=booking.id, decision='approved') }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="button small" type="submit">Approve</button>
+                    </form>
+                    <form method="post" action="{{ url_for('decide_booking', booking_id=booking.id, decision='rejected') }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="button small button-danger" type="submit">Reject</button>
+                    </form>
+                  </div>
+                {% else %}
+                  <span class="muted">Decision recorded</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state panel">No booking requests yet.</div>
+  {% endif %}
+{% endblock %}

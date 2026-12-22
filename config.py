@@ -1,24 +1,31 @@
 import os
+import secrets
 from dotenv import load_dotenv
 
-# Resolve project root directory
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
-# Load environment variables from .env if it exists
 load_dotenv(os.path.join(BASE_DIR, ".env"))
+
+database_url = os.getenv("DATABASE_URL", "sqlite:///booking.db")
+if database_url.startswith("postgres://"):
+    database_url = database_url.replace(
+        "postgres://", "postgresql+psycopg://", 1
+    )
+elif database_url.startswith("postgresql://"):
+    database_url = database_url.replace(
+        "postgresql://", "postgresql+psycopg://", 1
+    )
 
 
 class Config:
-    """Central configuration class for the Smart Campus Flask application."""
-
-    SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-secret-key-change-in-production")
+    SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_hex(32)
     DEBUG = os.getenv("FLASK_DEBUG", "False").lower() in ("true", "1", "yes")
     HOST = os.getenv("FLASK_HOST", "127.0.0.1")
     PORT = int(os.getenv("FLASK_PORT", "5000"))
-
-    # Database settings (connected in Phase 2)
-    DB_HOST = os.getenv("DB_HOST", "localhost")
-    DB_PORT = int(os.getenv("DB_PORT", "3306"))
-    DB_USER = os.getenv("DB_USER", "root")
-    DB_PASSWORD = os.getenv("DB_PASSWORD", "")
-    DB_NAME = os.getenv("DB_NAME", "smart_campus")
+    SQLALCHEMY_DATABASE_URI = database_url
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+    SESSION_COOKIE_SECURE = os.getenv("RENDER", "").lower() == "true"
+    ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "")
+    ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
+    ADMIN_NAME = os.getenv("ADMIN_NAME", "Campus Administrator")

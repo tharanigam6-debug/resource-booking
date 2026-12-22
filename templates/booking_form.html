@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Request a booking | Quadrant{% endblock %}
+{% block content %}
+  <section class="form-card booking-card">
+    <p class="eyebrow">BOOK A FACILITY</p>
+    <h1>Request a time slot</h1>
+    <p class="muted">Your request is pending until campus staff approve it. Overlapping requests are not accepted.</p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="facility_id">Facility</label>
+      <select id="facility_id" name="facility_id" required>
+        <option value="">Choose a facility</option>
+        {% for facility in facilities %}
+          <option value="{{ facility.id }}"
+            {% if (request.form.get('facility_id') == facility.id) or (not request.form and selected_facility and selected_facility.id == facility.id) %}selected{% endif %}>
+            {{ facility.name }} — {{ facility.location }}
+          </option>
+        {% endfor %}
+      </select>
+      <label for="purpose">Purpose</label>
+      <textarea id="purpose" name="purpose" maxlength="1000" required>{{ request.form.get('purpose', '') }}</textarea>
+      <div class="form-row">
+        <div>
+          <label for="date">Date</label>
+          <input id="date" name="date" type="date" min="{{ today }}" required value="{{ request.form.get('date', '') }}">
+        </div>
+        <div>
+          <label for="start">Start time</label>
+          <input id="start" name="start" type="time" required value="{{ request.form.get('start', '') }}">
+        </div>
+        <div>
+          <label for="end">End time</label>
+          <input id="end" name="end" type="time" required value="{{ request.form.get('end', '') }}">
+        </div>
+      </div>
+      <button class="button" type="submit">Submit request</button>
+      <a class="button button-secondary" href="{{ url_for('home') }}">Cancel</a>
+    </form>
+  </section>
+{% endblock %}
