@@ -1,0 +1,1 @@
+# Marks backend as a Python package so imports like "from backend.config import Config" work.

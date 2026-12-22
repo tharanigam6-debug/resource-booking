@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Quadrant — Campus Resource Booking</title>
+<meta name="claude:search" content="Quadrant is a campus facility booking tool. People browse rooms, labs, and courts, request a time slot, and track approval status. An admin tab lets staff approve or reject requests. Styled like a campus wayfinding system with navy, slate and amber tones.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --ink:#16243f; --ink-2:#2a3d63; --slate:#5b6475; --line:#d8d2c4;
+  --bg:#f6f3ec; --surface:#ffffff; --amber:#b8862e; --amber-ink:#5c4111;
+  --ok:#2f6b4f; --ok-bg:#e4efe7; --bad:#8c2f2f; --bad-bg:#f6e4e1; --pend:#8a6a1f; --pend-bg:#f3ecd9;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ink:#f0ede3; --ink-2:#cfd6e8; --slate:#aab0bd; --line:#374157;
+    --bg:#131722; --surface:#1b2030; --amber:#dcae57; --amber-ink:#f3e6c8;
+    --ok:#8fd4ac; --ok-bg:#1d3327; --bad:#e9a6a0; --bad-bg:#3a2222; --pend:#e8cd84; --pend-bg:#3a331a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#f0ede3; --ink-2:#cfd6e8; --slate:#aab0bd; --line:#374157;
+  --bg:#131722; --surface:#1b2030; --amber:#dcae57; --amber-ink:#f3e6c8;
+  --ok:#8fd4ac; --ok-bg:#1d3327; --bad:#e9a6a0; --bad-bg:#3a2222; --pend:#e8cd84; --pend-bg:#3a331a;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:ui-sans-serif,Georgia,serif; font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  min-height:100%;
+}
+header{
+  padding:22px 20px 0; max-width:900px; margin:0 auto;
+}
+.wordmark{font-size:13px; letter-spacing:.14em; color:var(--amber); font-weight:700}
+h1{font-family:Georgia,"Times New Roman",serif; font-size:30px; margin:4px 0 2px; font-weight:600}
+.sub{color:var(--slate); font-size:14px; margin:0 0 18px}
+nav{
+  display:flex; gap:2px; border-bottom:1px solid var(--line); max-width:900px; margin:0 auto;
+  overflow-x:auto;
+}
+nav button{
+  background:none; border:none; padding:12px 16px; font-size:14px; color:var(--slate);
+  cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; font-weight:600;
+}
+nav button.active{color:var(--ink); border-bottom-color:var(--amber)}
+main{max-width:900px; margin:0 auto; padding:22px 20px 60px}
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px}
+.card{
+  background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px;
+}
+.card h3{margin:0 0 4px; font-size:16px}
+.card .meta{color:var(--slate); font-size:13px; margin:0 0 10px}
+.tag{
+  display:inline-block; font-size:11px; padding:3px 8px; border-radius:20px; background:var(--bg);
+  border:1px solid var(--line); color:var(--slate); margin-right:6px;
+}
+label{display:block; font-size:13px; font-weight:600; margin:14px 0 6px}
+select,input,textarea{
+  width:100%; padding:10px 11px; border:1px solid var(--line); border-radius:7px;
+  background:var(--surface); color:var(--ink); font-size:14px; font-family:inherit;
+}
+textarea{resize:vertical; min-height:70px}
+.row{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.btn{
+  margin-top:18px; background:var(--ink); color:var(--bg); border:none; padding:11px 18px;
+  border-radius:7px; font-size:14px; font-weight:600; cursor:pointer;
+}
+.btn.secondary{background:none; border:1px solid var(--line); color:var(--ink)}
+.btn.small{padding:7px 12px; font-size:13px; margin-top:0}
+.msg{margin-top:12px; font-size:14px; padding:10px 12px; border-radius:7px}
+.msg.ok{background:var(--ok-bg); color:var(--ok)}
+.msg.bad{background:var(--bad-bg); color:var(--bad)}
+table{width:100%; border-collapse:collapse; font-size:14px}
+th,td{text-align:left; padding:10px 8px; border-bottom:1px solid var(--line)}
+th{color:var(--slate); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em}
+.status{padding:3px 9px; border-radius:20px; font-size:12px; font-weight:600}
+.status.approved{background:var(--ok-bg); color:var(--ok)}
+.status.pending{background:var(--pend-bg); color:var(--pend)}
+.status.rejected{background:var(--bad-bg); color:var(--bad)}
+.empty{color:var(--slate); font-size:14px; padding:30px 0; text-align:center}
+.actions button{margin-right:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wordmark">QUADRANT</div>
+  <h1>Campus Resource Booking</h1>
+  <p class="sub">Find a room, lab, or court — request it, track approval.</p>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+
+<script>
+const FACILITIES = [
+  {id:'rm-101', name:'Hale Hall 101', type:'Classroom', capacity:40, location:'Hale Hall'},
+  {id:'lab-cs2', name:'CS Lab 2', type:'Computer Lab', capacity:24, location:'Tech Building'},
+  {id:'aud-main', name:'Main Auditorium', type:'Auditorium', capacity:300, location:'Student Center'},
+  {id:'court-a', name:'Gym Court A', type:'Sports Court', capacity:20, location:'Athletics Complex'},
+  {id:'conf-2b', name:'Conference Room 2B', type:'Meeting Room', capacity:12, location:'Admin Building'},
+  {id:'studio-1', name:'Media Studio 1', type:'Studio', capacity:8, location:'Arts Wing'},
+];
+
+let bookings = [];
+try {
+  const raw = localStorage.getItem('quadrant-bookings');
+  if (raw) bookings = JSON.parse(raw);
+} catch(e) { bookings = []; }
+
+function save(){
+  try { localStorage.setItem('quadrant-bookings', JSON.stringify(bookings)); } catch(e) {}
+}
+
+function timesOverlap(aStart,aEnd,bStart,bEnd){ return aStart < bEnd && bStart < aEnd; }
+
+function hasConflict(facilityId, date, start, end, ignoreId){
+  return bookings.some(b =>
+    b.id !== ignoreId && b.facilityId === facilityId && b.date === date &&
+    b.status !== 'rejected' && timesOverlap(start,end,b.start,b.end)
+  );
+}
+
+const views = ['facilities','book','bookings','admin'];
+const labels = {facilities:'Facilities', book:'Book a slot', bookings:'My bookings', admin:'Admin'};
+
+function renderNav(current){
+  const nav = document.getElementById('nav');
+  nav.innerHTML = views.map(v =>
+    `<button data-v="${v}" class="${v===current?'active':''}">${labels[v]}</button>`
+  ).join('');
+  nav.querySelectorAll('button').forEach(b=>{
+    b.onclick = () => { location.hash = b.dataset.v; };
+  });
+}
+
+function renderFacilities(){
+  return `<div class="grid">${FACILITIES.map(f => `
+    <div class="card">
+      <h3>${f.name}</h3>
+      <p class="meta">${f.location}</p>
+      <span class="tag">${f.type}</span><span class="tag">Capacity ${f.capacity}</span>
+      <div><button class="btn small" style="margin-top:14px" onclick="location.hash='book'; window.__presetFacility='${f.id}'">Request this room</button></div>
+    </div>`).join('')}</div>`;
+}
+
+function renderBook(){
+  const preset = window.__presetFacility || FACILITIES[0].id;
+  const opts = FACILITIES.map(f => `<option value="${f.id}" ${f.id===preset?'selected':''}>${f.name} — ${f.location}</option>`).join('');
+  return `
+    <form id="bookForm">
+      <label for="facility">Facility</label>
+      <select id="facility">${opts}</select>
+
+      <label for="name">Your name</label>
+      <input id="name" placeholder="e.g. Priya Shankar" required>
+
+      <label for="purpose">Purpose</label>
+      <textarea id="purpose" placeholder="What is this booking for?" required></textarea>
+
+      <div class="row">
+        <div>
+          <label for="date">Date</label>
+          <input type="date" id="date" required>
+        </div>
+        <div></div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="start">Start time</label>
+          <input type="time" id="start" required>
+        </div>
+        <div>
+          <label for="end">End time</label>
+          <input type="time" id="end" required>
+        </div>
+      </div>
+      <button class="btn" type="submit">Submit request</button>
+      <div id="bookMsg"></div>
+    </form>`;
+}
+
+function renderBookings(){
+  if (!bookings.length) return `<div class="empty">No bookings yet. Request a slot to see it here.</div>`;
+  const rows = [...bookings].reverse().map(b => {
+    const fac = FACILITIES.find(f=>f.id===b.facilityId);
+    return `<tr>
+      <td>${fac ? fac.name : b.facilityId}</td>
+      <td>${b.bookedBy}</td>
+      <td>${b.date}<br><span class="meta" style="color:var(--slate);font-size:12px">${b.start}–${b.end}</span></td>
+      <td><span class="status ${b.status}">${b.status}</span></td>
+    </tr>`;
+  }).join('');
+  return `<table><thead><tr><th>Facility</th><th>Requested by</th><th>When</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderAdmin(){
+  const pending = bookings.filter(b=>b.status==='pending');
+  if (!pending.length) return `<div class="empty">No pending requests. All caught up.</div>`;
+  const rows = pending.map(b => {
+    const fac = FACILITIES.find(f=>f.id===b.facilityId);
+    return `<tr>
+      <td>${fac ? fac.name : b.facilityId}</td>
+      <td>${b.bookedBy}<br><span class="meta" style="font-size:12px">${b.purpose}</span></td>
+      <td>${b.date}<br><span class="meta" style="color:var(--slate);font-size:12px">${b.start}–${b.end}</span></td>
+      <td class="actions">
+        <button class="btn small" onclick="decide('${b.id}','approved')">Approve</button>
+        <button class="btn small secondary" onclick="decide('${b.id}','rejected')">Reject</button>
+      </td>
+    </tr>`;
+  }).join('');
+  return `<table><thead><tr><th>Facility</th><th>Requester</th><th>When</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function decide(id, status){
+  const b = bookings.find(x=>x.id===id);
+  if (b) b.status = status;
+  save();
+  render();
+}
+window.decide = decide;
+
+function render(){
+  let v = (location.hash || '').replace('#','');
+  if (!views.includes(v)) v = 'facilities';
+  renderNav(v);
+  const main = document.getElementById('main');
+  if (v==='facilities') main.innerHTML = renderFacilities();
+  else if (v==='book') { main.innerHTML = renderBook(); attachBookForm(); }
+  else if (v==='bookings') main.innerHTML = renderBookings();
+  else if (v==='admin') main.innerHTML = renderAdmin();
+}
+
+function attachBookForm(){
+  const form = document.getElementById('bookForm');
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const facilityId = document.getElementById('facility').value;
+    const name = document.getElementById('name').value.trim();
+    const purpose = document.getElementById('purpose').value.trim();
+    const date = document.getElementById('date').value;
+    const start = document.getElementById('start').value;
+    const end = document.getElementById('end').value;
+    const msg = document.getElementById('bookMsg');
+    if (!name || !purpose || !date || !start || !end){
+      msg.innerHTML = `<div class="msg bad">Please fill in every field.</div>`; return;
+    }
+    if (start >= end){
+      msg.innerHTML = `<div class="msg bad">End time must be after start time.</div>`; return;
+    }
+    if (hasConflict(facilityId, date, start, end)){
+      msg.innerHTML = `<div class="msg bad">That slot overlaps an existing booking for this facility. Try another time.</div>`; return;
+    }
+    bookings.push({
+      id: 'b-'+Date.now(), facilityId, bookedBy:name, purpose, date, start, end, status:'pending'
+    });
+    save();
+    msg.innerHTML = `<div class="msg ok">Request submitted — status: pending approval.</div>`;
+    form.reset();
+  };
+}
+
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>
