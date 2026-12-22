@@ -12,7 +12,7 @@ class Config:
     """Central configuration class for the Smart Campus Flask application."""
 
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-secret-key-change-in-production")
-    DEBUG = os.getenv("FLASK_DEBUG", "True").lower() in ("true", "1", "yes")
+    DEBUG = os.getenv("FLASK_DEBUG", "False").lower() in ("true", "1", "yes")
     HOST = os.getenv("FLASK_HOST", "127.0.0.1")
     PORT = int(os.getenv("FLASK_PORT", "5000"))
 
